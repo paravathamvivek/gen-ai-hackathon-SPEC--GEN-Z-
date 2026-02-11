@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | ResearchPilot</title>
+
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:#0b0f19;
+    color:white;
+}
+
+/* LAYOUT */
+.dashboard{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:#111b2e;
+    padding:30px 20px;
+}
+
+.sidebar h2{
+    color:#4cc9f0;
+    margin-bottom:30px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    margin:15px 0;
+    opacity:0.8;
+}
+
+.sidebar a:hover{
+    opacity:1;
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:40px;
+}
+
+/* TOP */
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.search input{
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    width:260px;
+}
+
+/* CARDS */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#111b2e;
+    padding:20px;
+    border-radius:15px;
+}
+
+/* CHAT */
+.chat{
+    margin-top:30px;
+    background:#111b2e;
+    padding:20px;
+    border-radius:20px;
+}
+
+.messages{
+    height:200px;
+    overflow:auto;
+    margin-bottom:10px;
+}
+
+.chat-input{
+    display:flex;
+    gap:10px;
+}
+
+.chat-input input{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:none;
+}
+
+.chat-input button{
+    padding:10px 16px;
+    border:none;
+    border-radius:10px;
+    background:#4cc9f0;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>ResearchPilot</h2>
+
+        <a href="dashboard.html">Dashboard</a>
+        <a href="profile.html">Profile</a>
+        <a href="#">Saved Papers</a>
+        <a href="chat.html">AI Chat</a>
+        <a href="#" onclick="logout()">Logout</a>
+        
+<a href="read.html">Papers Read</a>
+<a href="saved.html">Saved Papers</a>
+<a href="queries.html">AI Queries</a>
+
+
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <div class="topbar">
+            <h2 id="welcome"></h2>
+
+           
+
+        </div>
+
+        <!-- CARDS -->
+        <div class="cards">
+
+<div class="card">
+   <h3>📄 Papers Read</h3>
+   <h2 id="readCount">0</h2>
+</div>
+
+<div class="card">
+   <h3>⭐ Saved Papers</h3>
+   <h2 id="savedCount">0</h2>
+</div>
+
+<div class="card">
+   <h3>🧠 AI Queries</h3>
+   <h2 id="queryCount">0</h2>
+</div>
+
+</div>
+
+
+        <!-- AI CHAT -->
+        
+
+    </div>
+</div>
+
+<script>
+// protect page
+const email = localStorage.getItem("loggedInUser");
+
+if(!email){
+    window.location.href="login.html";
+}
+
+const user = JSON.parse(localStorage.getItem(email));
+document.getElementById("welcome").innerText = "Welcome, " + user.name;
+
+// logout
+function logout(){
+    localStorage.removeItem("loggedInUser");
+    window.location.href="login.html";
+}
+
+// fake chat
+function send(){
+    const input = document.getElementById("msgInput");
+    const text = input.value;
+
+    if(!text) return;
+
+    const box = document.getElementById("messages");
+
+    box.innerHTML += `<p><b>You:</b> ${text}</p>`;
+    box.innerHTML += `<p><b>AI:</b> Demo AI response for hackathon.</p>`;
+
+    input.value="";
+    box.scrollTop = box.scrollHeight;
+}
+</script>
+<script>
+function logout(){
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+
+
+</script>
+<script>
+
+// get saved papers
+let saved = JSON.parse(localStorage.getItem("savedPapers") || "[]");
+document.getElementById("savedCount").innerText = saved.length;
+
+// get queries
+let queries = JSON.parse(localStorage.getItem("aiQueries") || "[]");
+document.getElementById("queryCount").innerText = queries.length;
+
+// get read papers
+let read = JSON.parse(localStorage.getItem("readPapers") || "[]");
+document.getElementById("readCount").innerText = read.length;
+
+</script>
+
+</body>
+</html>

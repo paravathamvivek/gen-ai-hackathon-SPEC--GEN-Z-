@@ -1,0 +1,13 @@
+<h2>Saved Papers</h2>
+<div id="papers"></div>
+
+<script>
+let saved = JSON.parse(localStorage.getItem("savedPapers")||"[]");
+let box = document.getElementById("papers");
+
+saved.forEach(p=>{
+    let d=document.createElement("div");
+    d.innerText=p;
+    box.appendChild(d);
+});
+</script>

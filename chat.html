@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Research Chat</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:Poppins;
+    background:#0b0f19;
+    color:rgb(239, 233, 233);
+    display:flex;
+    height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:230px;
+    background:#253657;
+    padding:25px;
+}
+
+.sidebar h2{
+    color:#4cc9f0;
+}
+
+.sidebar a{
+    display:block;
+    margin:20px 0;
+    text-decoration:none;
+    color:white;
+}
+
+/* CHAT AREA */
+.chat-container{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+.chat-header{
+    padding:20px;
+    background:#233659;
+    font-size:15px;
+}
+
+.chat-messages{
+    flex:1;
+    padding:40px;
+    overflow-y:auto;
+}
+
+.msg{
+    margin-bottom:15px;
+    padding:12px 16px;
+    border-radius:12px;
+    max-width:70%;
+}
+
+.user{
+    background:#0ab0e2;
+    color:black;
+    margin-left:auto;
+    
+}
+
+.ai{
+    background:#1f2842;
+}
+ 
+ .ultra-bar{
+    position:fixed;
+    bottom:0;
+    left:0 !important;   /* ← full width */
+    right:0 !important;
+    height:90px;
+    background:linear-gradient(135deg,#0b0f19,#0f1a2e);
+    border-top:1px solid rgba(76,201,240,0.2);
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:0 28px;
+    z-index:9999;
+    box-shadow:0 -8px 40px rgba(76,201,240,0.15);
+}
+
+.ultra-bar input{
+    flex:1;
+    height:54px;
+    border-radius:40px;
+    border:1.5px solid rgba(76,201,240,0.35);
+    background:linear-gradient(135deg,#111b2e,#1a2540);
+    color:white;
+    font-size:16px;
+    padding:0 24px;
+    outline:none;
+    transition:border 0.3s, box-shadow 0.3s;
+}
+
+.ultra-bar input:focus{
+    border-color:#4cc9f0;
+    box-shadow:0 0 20px rgba(76,201,240,0.3);
+}
+
+.send-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg,#00f5a0,#4cc9f0);
+    color:#0b0f19;
+    font-size:24px;
+    cursor:pointer;
+    font-weight:bold;
+    box-shadow:0 4px 20px rgba(0,245,160,0.45);
+    transition:transform 0.2s;
+}
+
+.send-btn:hover{ transform:scale(1.12); }
+
+
+
+</style>
+</head>
+
+<body>
+
+    <div class="research-feed">
+<h3>📡 Live Research Updates</h3>
+
+<div onclick="quickSearch('AI new research 2025')">New AI research 2025</div>
+<div onclick="quickSearch('Robotics papers')">Robotics papers</div>
+<div onclick="quickSearch('Space research')">Space research</div>
+
+</div>
+
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>ResearchPilot</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="profile.html">Profile</a>
+    <a href="chat.html">AI Chat</a>
+    <a href="#" onclick="logout()">Logout</a>
+</div>
+
+<!-- CHAT -->
+<div class="chat-container">
+    <!-- RESEARCH ACTION BAR -->
+
+
+    <div class="chat-header">
+    <h2>AI Research Co-Pilot</h2>
+    <p>Generate topics • Summarize papers • Literature review • Research help</p>
+</div>
+<!-- 🔍 AI CHAT SEARCH BAR -->
+
+<!-- SEARCH INSIDE CHAT -->
+
+
+
+    <div class="chat-messages" id="messages"></div>
+
+   <div class="quick-actions">
+ <button class="btn topic" onclick="quick('Generate research topics in AI')"><span class="emoji">💡</span> Topics</button>
+<button class="btn lit" onclick="quick('Write literature review on AI')"><span class="emoji">📚</span> Literature</button>
+<button class="btn sum" onclick="quick('Summarize this research paper')"><span class="emoji">🧠</span> Summarize</button>
+<button class="btn search" onclick="searchPapers()"><span class="emoji">🔍</span> Search Papers</button>
+<button class="btn clear" onclick="clearChat()"><span class="emoji">🗑️</span> Clear</button>
+</div>
+
+
+
+<!-- CHATGPT STYLE BAR -->
+<!-- PREMIUM CHAT BAR -->
+<!-- PREMIUM SEARCH BAR -->
+
+
+<div id="status" class="status"></div>
+
+
+
+
+ 
+
+</div>
+
+<script>
+    function saveFav(text){
+    let fav = JSON.parse(localStorage.getItem("fav")) || [];
+    fav.push(text);
+    localStorage.setItem("fav", JSON.stringify(fav));
+    alert("Saved");
+}
+
+const box = document.getElementById("messages");
+
+// load old chat
+window.onload = () => {
+    const saved = localStorage.getItem("chatHistory");
+    if(saved){
+        box.innerHTML = saved;
+    }
+};
+/* ⭐ PASTE HERE */
+function createScholarCard(title, authors, year, citations, summary){
+    const card = document.createElement("div");
+    card.className = "scholar-card";
+
+    card.innerHTML = `
+        <h3>📄 ${title}</h3>
+        <p class="meta">${authors} • ${year}</p>
+        <p class="cite">⭐ Citations: ${citations}</p>
+        <p class="summary">${summary}</p>
+    `;
+
+    const saveBtn = document.createElement("button");
+    saveBtn.innerText = "Save";
+    saveBtn.className = "card-btn";
+
+    saveBtn.onclick = ()=>{
+        let saved = JSON.parse(localStorage.getItem("savedPapers") || "[]");
+        saved.push(title);
+        // mark as read
+let read = JSON.parse(localStorage.getItem("readPapers") || "[]");
+read.push(title);
+localStorage.setItem("readPapers", JSON.stringify(read));
+
+        localStorage.setItem("savedPapers", JSON.stringify(saved));
+        alert("Saved");
+    };
+
+    const sumBtn = document.createElement("button");
+    sumBtn.innerText = "Summarize";
+    sumBtn.className = "card-btn";
+
+    sumBtn.onclick = ()=>{
+        document.getElementById("input").value =
+        "Summarize this research paper: " + title;
+        send();
+    };
+
+    const btnWrap = document.createElement("div");
+    btnWrap.className = "card-buttons";
+    btnWrap.appendChild(saveBtn);
+    btnWrap.appendChild(sumBtn);
+
+    const jstorBtn = document.createElement("button");
+jstorBtn.innerText = "JSTOR";
+jstorBtn.className = "card-btn";
+jstorBtn.onclick = ()=>{
+    openJSTOR(title);
+};
+btnWrap.appendChild(jstorBtn);
+
+/* GOOGLE SCHOLAR BUTTON */
+const scholarBtn = document.createElement("button");
+scholarBtn.innerText = "Scholar";
+scholarBtn.className = "card-btn";
+scholarBtn.onclick = ()=>{
+    openScholar(title);
+};
+btnWrap.appendChild(scholarBtn);
+
+/* add to card */
+card.appendChild(btnWrap);
+    card.appendChild(btnWrap);
+    return card;
+}
+function openJSTOR(topic){
+    const url =
+    "https://www.jstor.org/action/doBasicSearch?Query=" +
+    encodeURIComponent(topic);
+    window.open(url, "_blank");
+}
+
+function openScholar(topic){
+    const url =
+    "https://scholar.google.com/scholar?q=" +
+    encodeURIComponent(topic);
+    window.open(url, "_blank");
+}
+
+
+async function send(){
+    const input = document.getElementById("input");
+    const text = input.value.trim();
+    if(!text) return;
+    // save query history
+let queries = JSON.parse(localStorage.getItem("aiQueries") || "[]");
+queries.push(text);
+localStorage.setItem("aiQueries", JSON.stringify(queries));
+
+
+    const box = document.getElementById("messages");
+
+    box.innerHTML += `<div class="msg user">${text}</div>`;
+    input.value="";
+
+    const typing = document.createElement("div");
+    typing.className="msg ai typing";
+    typing.innerText="AI is thinking";
+    box.appendChild(typing);
+
+    box.scrollTop = box.scrollHeight;
+
+    const res = await fetch("http://localhost:3000/chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message:text})
+    });
+
+    const data = await res.json();
+    typing.remove();
+
+    const reply = data?.choices?.[0]?.message?.content || "No response";
+
+    // fake streaming effect
+    const aiDiv = document.createElement("div");
+    aiDiv.className="msg ai";
+    box.appendChild(aiDiv);
+
+    let i=0;
+    function type(){
+        if(i<reply.length){
+            aiDiv.innerHTML += reply.charAt(i);
+            i++;
+            setTimeout(type,10);
+        } else {
+
+            /* ⭐ SAVE BUTTON AFTER TYPING FINISHES */
+            const saveBtn = document.createElement("button");
+            saveBtn.innerText = "⭐ Save";
+            saveBtn.className = "save-btn";
+
+            saveBtn.onclick = ()=>{
+                let saved = JSON.parse(localStorage.getItem("savedPapers") || "[]");
+                saved.push(reply);
+                localStorage.setItem("savedPapers", JSON.stringify(saved));
+                alert("Saved to Library");
+            };
+
+            aiDiv.appendChild(document.createElement("br"));
+            aiDiv.appendChild(saveBtn);
+        }
+    }
+    type();
+   type();
+
+setTimeout(()=>{
+
+    /* BUTTON WRAPPER */
+    const linkWrap = document.createElement("div");
+    linkWrap.className = "research-links";
+
+    /* JSTOR BUTTON */
+    const jstorBtn = document.createElement("button");
+    jstorBtn.innerText = "🔎 Open in JSTOR";
+    jstorBtn.className = "link-btn";
+
+    jstorBtn.onclick = ()=>{
+        openJSTOR(text);
+    };
+
+    /* SCHOLAR BUTTON */
+    const scholarBtn = document.createElement("button");
+    scholarBtn.innerText = "📚 Google Scholar";
+    scholarBtn.className = "link-btn";
+
+    scholarBtn.onclick = ()=>{
+        openScholar(text);
+    };
+
+    linkWrap.appendChild(jstorBtn);
+    linkWrap.appendChild(scholarBtn);
+
+    box.appendChild(linkWrap);
+
+}, 800);
+
+box.scrollTop = box.scrollHeight;
+
+}
+
+const img = createResearchImage(text);
+box.appendChild(img);
+
+// clear chat
+function clearChat(){
+    localStorage.removeItem("chatHistory");
+    box.innerHTML="";
+}
+function quick(text){
+    document.getElementById("input").value = text;
+    send();
+}
+function searchPapers(){
+    const topic = prompt("Enter research topic");
+    if(!topic) return;
+
+    quick("Give top research papers on " + topic);
+}
+
+
+function clearChat(){
+    localStorage.removeItem("chatHistory");
+    document.getElementById("messages").innerHTML="";
+}
+async function uploadPDF(){
+    const file = document.getElementById("pdfFile").files[0];
+    if(!file){
+        alert("Upload a PDF first");
+        return;
+    }
+
+    const text = "Summarize this research PDF";
+    document.getElementById("input").value = text;
+    send();
+}
+function startVoice(){
+    const status = document.getElementById("status");
+    const micBtn = document.querySelector(".mic");
+
+    // browser support check
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SpeechRecognition){
+        status.innerText = "❌ Your browser doesn't support voice input. Try Chrome.";
+        return;
+    }
+
+    const rec = new SpeechRecognition();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    // visual feedback - recording state
+    micBtn.innerText = "⏹️";
+    micBtn.style.background = "red";
+    micBtn.style.boxShadow = "0 0 20px rgba(255,0,0,0.7)";
+    status.innerText = "🎙️ Listening... speak now";
+
+    rec.start();
+
+    rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("input").value = transcript;
+        status.innerText = "✅ Got it: " + transcript;
+    };
+
+    rec.onerror = (e) => {
+        status.innerText = "❌ Error: " + e.error + ". Try again.";
+        micBtn.innerText = "🎙️";
+        micBtn.style.background = "";
+        micBtn.style.boxShadow = "";
+    };
+
+    rec.onend = () => {
+        micBtn.innerText = "🎙️";
+        micBtn.style.background = "linear-gradient(135deg,#ff6b6b,#ff9a3c)";
+        micBtn.style.boxShadow = "";
+    };
+}
+function fileSelected(){
+    const file = document.getElementById("pdfFile").files[0];
+    const status = document.getElementById("status");
+
+    if(file){
+        status.innerText = "📄 " + file.name + " ready";
+        document.getElementById("input").value =
+        "Summarize this research paper";
+    }
+}
+
+
+
+
+document.getElementById("input").addEventListener("keypress", function(e){
+    if(e.key === "Enter"){
+        send();
+    }
+});
+function fileSelected(){
+    const file = document.getElementById("pdfFile").files[0];
+    const status = document.getElementById("status");
+
+    if(file){ 
+        status.innerText = "📄 " + file.name + " uploaded";
+        document.getElementById("input").value =
+        "Summarize this research paper";
+    }
+}
+document.getElementById("input").addEventListener("keypress", e=>{
+  if(e.key==="Enter") send();
+});
+function searchPapers(){
+    const topic = prompt("Enter research topic");
+    if(!topic) return;
+
+    sendCustom("Give top research papers with authors, year and citations on " + topic);
+}
+
+function summarizeMode(){
+    const topic = prompt("Paste research text or topic");
+    if(!topic) return;
+
+    sendCustom("Summarize in key bullet points: " + topic);
+}
+
+function literatureMode(){
+    const topic = prompt("Enter research field");
+    if(!topic) return;
+
+    sendCustom("Generate literature review with citations on " + topic);
+}
+
+function sendCustom(text){
+    document.getElementById("input").value = text;
+    send();
+}
+
+function clearChat(){
+    document.getElementById("chatBox").innerHTML="";
+}
+window.onload = ()=>{
+    const q = localStorage.getItem("searchQuery");
+    if(q){
+        document.getElementById("input").value = q;
+        send();
+        localStorage.removeItem("searchQuery");
+    }
+}
+function createResearchImage(topic){
+    const img = document.createElement("img");
+    img.src = "https://source.unsplash.com/400x200/?research,"+topic;
+    img.className = "research-img";
+    return img;
+}
+function openJSTOR(title){
+    const url =
+    "https://www.jstor.org/action/doBasicSearch?Query=" +
+    encodeURIComponent(title);
+
+    window.open(url, "_blank");
+}
+
+function openScholar(title){
+    const url =
+    "https://scholar.google.com/scholar?q=" +
+    encodeURIComponent(title);
+
+    window.open(url, "_blank");
+}
+
+
+</script>
+<script>
+window.onload = ()=>{
+    const topic = localStorage.getItem("autoAsk");
+    if(topic){
+        document.getElementById("input").value = topic;
+        send();
+        localStorage.removeItem("autoAsk");
+    }
+}
+
+function filterChat(){
+    const query = document.getElementById("chatSearch").value.toLowerCase();
+    const messages = document.querySelectorAll(".msg");
+
+    messages.forEach(msg=>{
+        const text = msg.innerText.toLowerCase();
+        msg.style.display = text.includes(query) ? "block" : "none";
+    });
+}
+
+function clearSearch(){
+    document.getElementById("chatSearch").value="";
+    filterChat();
+}
+function filterChat(){
+    const q = document.getElementById("chatSearch").value.toLowerCase();
+    const msgs = document.querySelectorAll(".msg");
+
+    msgs.forEach(m=>{
+        const text = m.innerText.toLowerCase();
+        m.style.display = text.includes(q) ? "block" : "none";
+    });
+}
+
+
+</script>
+
+<!-- 🔵 SEND BAR (BOTTOM) -->
+<div class="ultra-bar">
+    <input 
+        id="input" 
+        type="text" 
+        placeholder="Ask AI about research, papers, topics..."
+        onkeypress="if(event.key==='Enter') send()"
+    >
+
+    <button class="send-btn" onclick="send()">
+        ➤
+    </button>
+</div>
+
+</body>
+</html>

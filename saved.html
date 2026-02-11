@@ -1,0 +1,11 @@
+<h1>Saved Papers</h1>
+<div id="list"></div>
+
+<script>
+let saved = JSON.parse(localStorage.getItem("savedPapers") || "[]");
+const list = document.getElementById("list");
+
+saved.forEach(p=>{
+   list.innerHTML += `<div class="paper">${p}</div>`;
+});
+</script>

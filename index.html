@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResearchPilot AI Agent</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <h1>ResearchPilot AI</h1>
+
+    <div class="nav-right">
+
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+
+        <!-- LOGIN BUTTONS -->
+        <div class="auth-buttons" id="authButtons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="signup.html" class="signup-btn">Sign Up</a>
+            <a href="./dashboard.html">Dashboard</a>
+            <a href="library.html">Saved Papers</a>
+            <a href="library.html">Library</a>
+
+
+        </div>
+
+        <!-- USER INFO -->
+       <div class="profile-menu" id="profileMenu" style="display:none;">
+
+    <div class="profile-btn" onclick="toggleDropdown()">
+        <span id="welcomeUser"></span>
+        <span class="arrow">▼</span>
+    </div>
+
+    <div class="dropdown" id="dropdownMenu">
+        <a href="profile.html">Profile</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+
+</div>
+
+
+    </div>
+</nav>
+
+
+
+<!-- HERO -->
+<section class="hero">
+    <h2>ResearchPilot AI Agent <br><span>Academic Research Intelligence Hub</span></h2>
+    <p>
+        An AI-powered research assistant that helps students and researchers
+        discover papers, summarize content, and generate insights instantly.
+    </p>
+   <button onclick="goDemo()">Explore Demo</button>
+   <div class="hero-search">
+    
+</div>
+<!-- FLOATING TRENDING TOPICS -->
+<div class="trending-float" id="trendingBox">
+
+    <div class="trending-header">
+        🔥 Live Research Trends
+    </div>
+
+    <div class="trending-list">
+        <div onclick="openTopic('AI in healthcare')">AI in Healthcare</div>
+        <div onclick="openTopic('Quantum computing research')">Quantum Computing</div>
+        <div onclick="openTopic('Climate change models')">Climate Change</div>
+        <div onclick="openTopic('Robotics automation')">Robotics</div>
+        <div onclick="openTopic('Space research 2025')">Space Research</div>
+        <div onclick="openTopic('Neural networks')">Neural Networks</div>
+    </div>
+
+</div>
+
+
+</section>
+<section class="trending">
+<h2>Trending Research Topics</h2>
+
+<div class="trend-list">
+<span onclick="quickSearch('AI in Healthcare')">AI in Healthcare</span>
+<span onclick="quickSearch('Quantum Computing')">Quantum Computing</span>
+<span onclick="quickSearch('Climate Change AI')">Climate Change</span>
+<span onclick="quickSearch('Cybersecurity ML')">Cybersecurity</span>
+</div>
+</section>
+
+<div class="stats">
+    <div><h3>1M+</h3><p>Papers Indexed</p></div>
+    <div><h3>50K+</h3><p>Researchers Using</p></div>
+    <div><h3>98%</h3><p>Accuracy</p></div>
+</div>
+
+
+<!-- FEATURES -->
+<section id="features">
+    <h2 class="section-title">Core Modules</h2>
+
+    <div class="features">
+        <div class="card">
+            <h3>Paper Discovery</h3>
+            <p>Find research papers using AI semantic search across journals.</p>
+        </div>
+
+        <div class="card">
+            <h3>AI Summarizer</h3>
+            <p>Summarize long research papers into key points instantly.</p>
+        </div>
+
+        <div class="card">
+            <h3>Literature Review</h3>
+            <p>Generate structured literature reviews automatically.</p>
+        </div>
+
+        <div class="card">
+            <h3>Research Chatbot</h3>
+            <p>Ask questions and get answers from research papers.</p>
+        </div>
+
+        <div class="card">
+            <h3>Citation Generator</h3>
+            <p>Auto-generate APA, IEEE, MLA citations.</p>
+        </div>
+
+        <div class="card">
+            <h3>Trend Analysis</h3>
+            <p>Discover trending topics and future research ideas.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+    <h2 class="section-title">System Architecture</h2>
+
+    <div class="arch">
+        <div>
+            <p>
+                ResearchPilot uses AI agents and NLP models to process academic data.
+                It integrates APIs like arXiv and Semantic Scholar to provide research insights.
+            </p>
+
+            <ul>
+                <li>Frontend: HTML, CSS, JS</li>
+                <li>Backend: Node.js / Python</li>
+                <li>AI: LLM APIs</li>
+                <li>Database: Vector DB</li>
+                <li>Cloud: AWS / Firebase</li>
+            </ul>
+        </div>
+
+        <div>
+            <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c" alt="architecture">
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <h2 class="section-title">About Project</h2>
+    <p class="about-text">
+        ResearchPilot AI solves the problem of information overload in academic research.
+        Students spend hours searching and reading papers. Our AI agent automates discovery,
+        summarization, and insight generation.
+    </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 ResearchPilot AI | Hackathon Project</p>
+</footer>
+<script>
+const loggedEmail = localStorage.getItem("loggedInUser");
+
+if(loggedEmail){
+    const user = JSON.parse(localStorage.getItem(loggedEmail));
+
+    document.getElementById("authButtons").style.display="none";
+    document.getElementById("profileMenu").style.display="block";
+    document.getElementById("welcomeUser").innerText = "Hi, " + user.name;
+}
+
+function logout(){
+    localStorage.removeItem("loggedInUser");
+    location.reload();
+}
+
+function toggleDropdown(){
+    document.getElementById("dropdownMenu").classList.toggle("show");
+}
+
+// close if clicked outside
+window.onclick = function(e){
+    if(!e.target.closest(".profile-menu")){
+        document.getElementById("dropdownMenu").classList.remove("show");
+    }
+}
+</script>
+<script>
+function goDemo(){
+    const user = localStorage.getItem("loggedInUser");
+
+    if(user){
+        window.location.href = "dashboard.html";
+    }else{
+        window.location.href = "login.html";
+    }
+}
+</script>
+
+
+<script>
+function quickSearch(topic){
+    localStorage.setItem("searchQuery", topic);
+    window.location.href="dashboard.html";
+}
+</script>
+<!-- TRENDING POPUP -->
+<div id="trendPopup" class="trend-popup">
+    <h3>🔥 Trending Research</h3>
+
+    <div class="trend-item" onclick="openTrend('AI in Healthcare')">AI in Healthcare</div>
+    <div class="trend-item" onclick="openTrend('Quantum Computing')">Quantum Computing</div>
+    <div class="trend-item" onclick="openTrend('Climate Change AI')">Climate Change</div>
+
+    <button onclick="closeTrend()">Close</button>
+</div>
+<!-- RESULTS AREA -->
+<section id="trendResults" style="display:none; padding:40px;">
+    <h2 id="resultTitle"></h2>
+
+    <div id="resultImages" class="image-grid"></div>
+    <div id="resultPapers" class="paper-grid"></div>
+</section>
+
+<script>
+setTimeout(()=>{
+    document.getElementById("trendPopup").style.display="block";
+}, 3000);
+
+function closeTrend(){
+    document.getElementById("trendPopup").style.display="none";
+}
+
+function openTrend(topic){
+    localStorage.setItem("searchQuery", topic);
+    window.location.href="chat.html";
+}
+</script>
+<script>
+function showTrend(topic){
+
+    document.getElementById("trendResults").style.display="block";
+    document.getElementById("resultTitle").innerText = topic + " Research";
+
+    /* IMAGES */
+    const imgBox = document.getElementById("resultImages");
+    imgBox.innerHTML = "";
+
+    for(let i=0;i<3;i++){
+        const img = document.createElement("img");
+        img.src = "https://source.unsplash.com/400x250/?"+topic;
+        img.className="res-img";
+        imgBox.appendChild(img);
+    }
+
+    /* PAPERS */
+    const paperBox = document.getElementById("resultPapers");
+    paperBox.innerHTML="";
+
+    const papers = [
+        topic + " research paper 2024",
+        topic + " future scope",
+        topic + " AI applications"
+    ];
+
+    papers.forEach(p=>{
+        const card=document.createElement("div");
+        card.className="paper-card";
+
+        card.innerHTML=`
+            <h3>${p}</h3>
+            <p>Click below to read full research</p>
+
+            <button onclick="openJSTOR('${p}')">JSTOR</button>
+            <button onclick="openScholar('${p}')">Scholar</button>
+        `;
+
+        paperBox.appendChild(card);
+    });
+}
+
+/* LINKS */
+function openJSTOR(q){
+    window.open(
+        "https://www.jstor.org/action/doBasicSearch?Query="+encodeURIComponent(q),
+        "_blank"
+    );
+}
+
+function openScholar(q){
+    window.open(
+        "https://scholar.google.com/scholar?q="+encodeURIComponent(q),
+        "_blank"
+    );
+}
+</script>
+
+
+<script>
+function openTopic(topic){
+    localStorage.setItem("autoAsk", topic);
+    window.location.href = "chat.html";
+}
+</script>
+
+</body>
+</html>

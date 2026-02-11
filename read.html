@@ -1,0 +1,11 @@
+<h1>Read Papers</h1>
+<div id="list"></div>
+
+<script>
+let read = JSON.parse(localStorage.getItem("readPapers") || "[]");
+const list = document.getElementById("list");
+
+read.forEach(p=>{
+   list.innerHTML += `<div class="paper">${p}</div>`;
+});
+</script>

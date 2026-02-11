@@ -1,0 +1,11 @@
+<h1>AI Queries</h1>
+<div id="list"></div>
+
+<script>
+let q = JSON.parse(localStorage.getItem("aiQueries") || "[]");
+const list = document.getElementById("list");
+
+q.forEach(p=>{
+   list.innerHTML += `<div class="paper">${p}</div>`;
+});
+</script>
